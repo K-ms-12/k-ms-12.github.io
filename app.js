@@ -76,12 +76,12 @@ function initMap() {
 // 2. 맛집 데이터 로드 (JSON fetch + Fallback)
 async function loadRestaurants() {
   try {
-    const res = await fetch('./data/restaurants.json?v=23.0');
+    const res = await fetch('./data/restaurants.json?v=24.0');
     if (!res.ok) throw new Error('Fetch failed');
     restaurants = await res.json();
   } catch (error) {
     console.warn('JSON 직접 로드 실패 (file:// 프로토콜 등). 기본 내장 데이터를 활용합니다.', error);
-    // Fallback 데이터 (실제 등록된 전국 맛집 22곳)
+    // Fallback 데이터 (실제 등록된 전국 맛집 23곳)
     restaurants = [
       {
         id: 1,
@@ -390,6 +390,20 @@ async function loadRestaurants() {
         lng: 126.4879,
         naver_search_url: "https://map.naver.com/p/search/하이디라오 제주도점",
         tags: ["중식", "훠궈", "하이디라오", "제주도", "연동"]
+      },
+      {
+        id: 23,
+        name: "혜화곱창",
+        category: "회식/고기",
+        signature: "모듬곱창, 매운모듬곱창, 소곱창, 볶음밥",
+        price_range: "18,000원 ~ 25,000원",
+        rating: 4.7,
+        lab_review: "혜화역 4번 출구 인근 대학로 골목의 인기 소곱창 맛집! 고소한 모듬곱창과 매콤한 양념 곱창, 마무리 볶음밥까지 완벽해 서울 대학로 회식·저녁 모임 장소로 추천합니다.",
+        address: "서울특별시 종로구 대명1길 20, 1층",
+        lat: 37.5829,
+        lng: 127.0001,
+        naver_search_url: "https://map.naver.com/p/search/혜화곱창",
+        tags: ["곱창", "소곱창", "모듬곱창", "서울", "혜화", "대학로"]
       }
     ];
   }
