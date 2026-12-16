@@ -185,6 +185,58 @@ body {
   font-size: 0.85rem;
 }
 
+/* 지역 선택 드롭다운 바 (안 B) */
+.region-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 1.25rem 0.65rem;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.region-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.region-label i {
+  color: var(--primary);
+}
+
+.region-select {
+  flex: 1;
+  padding: 0.48rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.region-select:hover {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+}
+
+.region-select:focus,
+.region-select.region-active {
+  border-color: var(--primary);
+  background-color: #fff5f5;
+  color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(197, 27, 39, 0.12);
+}
+
 /* 카테고리 칩 (한눈에 쏙 들어오는 4열 그리드 레이아웃) */
 .category-filters {
   display: grid;
@@ -309,6 +361,22 @@ body {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--secondary);
+}
+
+.card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.card-region {
+  font-size: 0.72rem;
+  color: #334155;
+  background-color: #e2e8f0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-weight: 700;
 }
 
 .card-category {
@@ -555,6 +623,40 @@ body {
   border-radius: 12px;
   border: 1px solid var(--border-color);
   text-align: left;
+}
+
+.roulette-region-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.roulette-region-row .roulette-cat-label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.roulette-region-select {
+  flex: 1;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: var(--secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.roulette-region-select:focus {
+  border-color: var(--primary);
 }
 
 .roulette-cat-label {

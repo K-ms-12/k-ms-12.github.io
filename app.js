@@ -10,6 +10,7 @@ const DEFAULT_ZOOM = 11;
 let map;
 let markers = [];
 let restaurants = [];
+let currentRegion = 'ALL';
 let currentCategory = 'ALL';
 let currentSearch = '';
 let currentSort = 'rating';
@@ -18,6 +19,7 @@ let selectedRestaurant = null;
 // DOM 요소 캐싱
 const restaurantListEl = document.getElementById('restaurantList');
 const searchInputEl = document.getElementById('searchInput');
+const regionSelectEl = document.getElementById('regionSelect');
 const categoryFiltersEl = document.getElementById('categoryFilters');
 const resultSummaryEl = document.getElementById('resultSummary');
 const countAllEl = document.getElementById('countAll');
@@ -29,16 +31,99 @@ const rouletteBtn = document.getElementById('rouletteBtn');
 const rouletteModal = document.getElementById('rouletteModal');
 const closeModalBtn = document.getElementById('closeModalBtn');
 const startRouletteBtn = document.getElementById('startRouletteBtn');
+const rouletteRegionSelectEl = document.getElementById('rouletteRegionSelect');
 const rouletteRoller = document.getElementById('rouletteRoller');
 const rollerName = document.getElementById('rollerName');
 const rollerSub = document.getElementById('rollerSub');
 const diceGraphic = document.getElementById('diceGraphic');
 const resultCard = document.getElementById('resultCard');
+const resultBadge = document.getElementById('resultBadge');
 const resultName = document.getElementById('resultName');
 const resultSignature = document.getElementById('resultSignature');
 const resultReview = document.getElementById('resultReview');
 const resultNaverLink = document.getElementById('resultNaverLink');
 const focusMapBtn = document.getElementById('focusMapBtn');
+
+// 주소 기반 자동 지역 추출 (신규 지역 추가 시 자동 반영)
+function getRegion(item) {
+  if (item.region) return item.region;
+  const addr = item.address || '';
+  if (addr.includes('상주시')) return '상주';
+  if (addr.startsWith('서울')) return '서울';
+  if (addr.startsWith('경기')) return '경기';
+  if (addr.startsWith('인천')) return '인천';
+  if (addr.startsWith('대구')) return '대구';
+  if (addr.startsWith('울산')) return '울산';
+  if (addr.startsWith('부산')) return '부산';
+  if (addr.startsWith('대전')) return '대전';
+  if (addr.startsWith('광주')) return '광주';
+  if (addr.startsWith('세종')) return '세종';
+  if (addr.startsWith('제주')) return '제주';
+  if (addr.startsWith('강원')) return '강원';
+  if (addr.startsWith('충청북') || addr.startsWith('충북')) return '충북';
+  if (addr.startsWith('충청남') || addr.startsWith('충남')) return '충남';
+  if (addr.startsWith('전북') || addr.startsWith('전라북')) return '전북';
+  if (addr.startsWith('전라남') || addr.startsWith('전남')) return '전남';
+  if (addr.startsWith('경상북') || addr.startsWith('경북')) return '경북';
+  if (addr.startsWith('경상남') || addr.startsWith('경남')) return '경남';
+  return '기타';
+}
+
+// 지역 드롭다운 옵션 동적 생성 (사이드바 + 룰렛 모달 공용)
+function populateRegionSelects() {
+  const counts = {};
+  restaurants.forEach(item => {
+    const r = getRegion(item);
+    counts[r] = (counts[r] || 0) + 1;
+  });
+
+  // 상주(연구실 본거지)를 최상단, 나머지는 등록 수 내림차순 정렬
+  const regions = Object.keys(counts).sort((a, b) => {
+    if (a === '상주') return -1;
+    if (b === '상주') return 1;
+    if (counts[b] !== counts[a]) return counts[b] - counts[a];
+    return a.localeCompare(b, 'ko');
+  });
+
+  const optionsHtml = [
+    `<option value="ALL">🗺️ 전국 전체 (${restaurants.length}곳)</option>`,
+    ...regions.map(r => `<option value="${r}">📍 ${r} (${counts[r]}곳)</option>`)
+  ].join('');
+
+  if (regionSelectEl) {
+    regionSelectEl.innerHTML = optionsHtml;
+    regionSelectEl.value = currentRegion;
+  }
+  if (rouletteRegionSelectEl) {
+    rouletteRegionSelectEl.innerHTML = optionsHtml;
+    rouletteRegionSelectEl.value = currentRegion;
+  }
+}
+
+// 선택 지역에 맞게 지도 자동 이동 (flyTo / flyToBounds)
+function flyToRegion(region) {
+  const targets = region === 'ALL'
+    ? restaurants
+    : restaurants.filter(item => getRegion(item) === region);
+
+  if (targets.length === 0) return;
+
+  if (targets.length === 1) {
+    map.flyTo([targets[0].lat, targets[0].lng], 15, { animate: true, duration: 0.9 });
+    return;
+  }
+
+  const latLngs = targets.map(t => [t.lat, t.lng]);
+  if (region === '상주') {
+    latLngs.push(CAMPUS_COORDS);
+  }
+  const bounds = L.latLngBounds(latLngs);
+  map.flyToBounds(bounds, {
+    padding: [45, 45],
+    maxZoom: region === 'ALL' ? 8 : 14,
+    duration: 0.9
+  });
+}
 
 // 1. 지도 초기화 (Leaflet: API Key 불필요)
 function initMap() {
@@ -76,7 +161,7 @@ function initMap() {
 // 2. 맛집 데이터 로드 (JSON fetch + Fallback)
 async function loadRestaurants() {
   try {
-    const res = await fetch('./data/restaurants.json?v=29.0');
+    const res = await fetch('./data/restaurants.json?v=30.0');
     if (!res.ok) throw new Error('Fetch failed');
     restaurants = await res.json();
   } catch (error) {
@@ -828,22 +913,25 @@ async function loadRestaurants() {
     ];
   }
 
-  countAllEl.textContent = restaurants.length;
+  populateRegionSelects();
   renderApp();
 }
 
 // 3. 필터 및 정렬 적용 후 데이터 반환
 function getFilteredRestaurants() {
   let list = restaurants.filter(item => {
+    const itemRegion = getRegion(item);
+    const matchRegion = currentRegion === 'ALL' || itemRegion === currentRegion;
     const matchCat = currentCategory === 'ALL' || item.category === currentCategory;
     const q = currentSearch.toLowerCase().trim();
     const matchSearch = !q || 
       item.name.toLowerCase().includes(q) ||
+      itemRegion.toLowerCase().includes(q) ||
       item.signature.toLowerCase().includes(q) ||
       item.lab_review.toLowerCase().includes(q) ||
       item.address.toLowerCase().includes(q) ||
       item.tags.some(t => t.toLowerCase().includes(q));
-    return matchCat && matchSearch;
+    return matchRegion && matchCat && matchSearch;
   });
 
   if (currentSort === 'rating') {
@@ -857,8 +945,19 @@ function getFilteredRestaurants() {
 
 // 4. 전체 화면 렌더링 (리스트 + 지도 마커)
 function renderApp() {
+  // 현재 선택된 지역 기준 전체 건수를 카테고리 '전체' 뱃지에 반영
+  const regionTotal = currentRegion === 'ALL'
+    ? restaurants.length
+    : restaurants.filter(item => getRegion(item) === currentRegion).length;
+  countAllEl.textContent = regionTotal;
+
+  if (regionSelectEl) {
+    regionSelectEl.classList.toggle('region-active', currentRegion !== 'ALL');
+  }
+
   const filtered = getFilteredRestaurants();
-  resultSummaryEl.innerHTML = `총 <strong>${filtered.length}</strong>개의 맛집`;
+  const regionPrefix = currentRegion === 'ALL' ? '' : `[${currentRegion}] `;
+  resultSummaryEl.innerHTML = `${regionPrefix}총 <strong>${filtered.length}</strong>개의 맛집`;
 
   // 리스트 렌더링
   restaurantListEl.innerHTML = '';
@@ -870,6 +969,7 @@ function renderApp() {
       </div>`;
   } else {
     filtered.forEach(item => {
+      const region = getRegion(item);
       const card = document.createElement('div');
       card.className = 'restaurant-card';
       card.dataset.id = item.id;
@@ -880,7 +980,10 @@ function renderApp() {
       card.innerHTML = `
         <div class="card-top">
           <span class="card-title">${item.name}</span>
-          <span class="card-category">${item.category}</span>
+          <div class="card-badges">
+            <span class="card-region">${region}</span>
+            <span class="card-category">${item.category}</span>
+          </div>
         </div>
         <div class="card-signature">
           <i class="fa-solid fa-utensils"></i> ${item.signature}
@@ -937,10 +1040,11 @@ function createCustomMarker(item) {
 
   const marker = L.marker([item.lat, item.lng], { icon: redPinIcon });
 
+  const region = getRegion(item);
   const popupContent = `
     <div class="popup-container">
       <div class="popup-title">${item.name}</div>
-      <div class="popup-category">${item.category} · ★ ${item.rating}</div>
+      <div class="popup-category">[${region}] ${item.category} · ★ ${item.rating}</div>
       <div class="popup-sig"><strong>대표:</strong> ${item.signature}</div>
       <p style="font-size:12px;color:#64748b;margin-bottom:8px;">${item.address}</p>
       <a href="${item.naver_search_url}" target="_blank" class="popup-link">
@@ -989,9 +1093,15 @@ function highlightCard(id) {
 
 // 7. '오늘 뭐 먹을까' 룰렛 / 주사위 추첨 로직
 let isRolling = false;
+let rouletteRegion = 'ALL'; // 열 때 사이드바 선택 지역 그대로 자동 연동
 let rouletteCategory = 'MEAL'; // 기본값: 식사류 전체 (카페 자동 제외)
 
 function openRoulette() {
+  // 사이드바에서 고른 지역 그대로 연동
+  rouletteRegion = currentRegion;
+  if (rouletteRegionSelectEl) {
+    rouletteRegionSelectEl.value = rouletteRegion;
+  }
   rouletteModal.classList.add('open');
   resultCard.classList.add('hidden');
   updateRoulettePlaceholder();
@@ -1000,25 +1110,30 @@ function openRoulette() {
 
 function updateRoulettePlaceholder() {
   const pool = getRoulettePool();
+  const regionLabel = rouletteRegion === 'ALL' ? '전국' : rouletteRegion;
   if (pool.length === 0) {
     rollerName.textContent = "등록된 맛집이 없습니다";
-    rollerSub.textContent = "다른 카테고리를 선택해 보세요.";
+    rollerSub.textContent = `[${regionLabel}] 조건에 맞는 곳이 없어요. 다른 지역이나 카테고리를 선택해 보세요.`;
     startRouletteBtn.disabled = true;
   } else {
     rollerName.textContent = "주사위를 굴려보세요!";
-    rollerSub.textContent = `현재 선택된 ${pool.length}개 후보 중 하나가 결정됩니다.`;
+    rollerSub.textContent = `[${regionLabel}] 선택된 ${pool.length}개 후보 중 하나가 결정됩니다.`;
     startRouletteBtn.disabled = false;
   }
 }
 
 function getRoulettePool() {
+  const byRegion = rouletteRegion === 'ALL'
+    ? restaurants
+    : restaurants.filter(r => getRegion(r) === rouletteRegion);
+
   if (rouletteCategory === 'MEAL') {
     // 밥 먹을 땐 카페 자동 제외!
-    return restaurants.filter(r => r.category !== '카페');
+    return byRegion.filter(r => r.category !== '카페');
   } else if (rouletteCategory === 'ALL') {
-    return restaurants;
+    return byRegion;
   } else {
-    return restaurants.filter(r => r.category === rouletteCategory);
+    return byRegion.filter(r => r.category === rouletteCategory);
   }
 }
 
@@ -1044,7 +1159,7 @@ function runDiceRoulette() {
     counter++;
     const randomPick = pool[Math.floor(Math.random() * pool.length)];
     rollerName.textContent = randomPick.name;
-    rollerSub.textContent = `${randomPick.category} | ${randomPick.signature}`;
+    rollerSub.textContent = `[${getRegion(randomPick)}] ${randomPick.category} | ${randomPick.signature}`;
     diceGraphic.style.transform = `rotate(${counter * 50}deg) scale(1.15)`;
 
     if (counter >= totalRounds) {
@@ -1065,6 +1180,10 @@ function finalizePick(pool) {
   diceGraphic.style.transform = "rotate(0deg) scale(1)";
 
   // 당첨 상세 카드 업데이트
+  const winRegion = getRegion(finalPick);
+  if (resultBadge) {
+    resultBadge.textContent = `🏆 오늘의 당첨 픽! · ${winRegion}`;
+  }
   resultName.textContent = finalPick.name;
   resultSignature.textContent = `대표 메뉴: ${finalPick.signature} (${finalPick.price_range})`;
   resultReview.textContent = `"${finalPick.lab_review}"`;
@@ -1081,15 +1200,43 @@ function finalizePick(pool) {
     });
   }
 
-  // '지도에서 위치 확인' 버튼 리스너 바인딩
+  // '지도에서 위치 확인' 버튼 리스너 바인딩 (필터에 가려져 있어도 자동 표시)
   focusMapBtn.onclick = () => {
     closeRoulette();
+    let needRerender = false;
+    if (currentRegion !== 'ALL' && getRegion(finalPick) !== currentRegion) {
+      currentRegion = getRegion(finalPick);
+      if (regionSelectEl) regionSelectEl.value = currentRegion;
+      needRerender = true;
+    }
+    if (currentCategory !== 'ALL' && finalPick.category !== currentCategory) {
+      currentCategory = 'ALL';
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.category === 'ALL');
+      });
+      needRerender = true;
+    }
+    if (currentSearch.trim() !== '') {
+      currentSearch = '';
+      searchInputEl.value = '';
+      needRerender = true;
+    }
+    if (needRerender) renderApp();
     focusRestaurant(finalPick);
   };
 }
 
 // 8. 이벤트 리스너 등록
 function setupEventListeners() {
+  // 지역 드롭다운 변경 -> 필터링 + 지도 자동 이동
+  if (regionSelectEl) {
+    regionSelectEl.addEventListener('change', (e) => {
+      currentRegion = e.target.value;
+      renderApp();
+      flyToRegion(currentRegion);
+    });
+  }
+
   // 카테고리 필터 클릭
   categoryFiltersEl.addEventListener('click', (e) => {
     const chip = e.target.closest('.filter-chip');
@@ -1126,6 +1273,15 @@ function setupEventListeners() {
   rouletteBtn.addEventListener('click', openRoulette);
   closeModalBtn.addEventListener('click', closeRoulette);
   startRouletteBtn.addEventListener('click', runDiceRoulette);
+
+  // 룰렛 지역 드롭다운 변경
+  if (rouletteRegionSelectEl) {
+    rouletteRegionSelectEl.addEventListener('change', (e) => {
+      rouletteRegion = e.target.value;
+      resultCard.classList.add('hidden');
+      updateRoulettePlaceholder();
+    });
+  }
 
   // 룰렛 카테고리 칩 선택
   const rouletteCatChipsEl = document.getElementById('rouletteCatChips');
