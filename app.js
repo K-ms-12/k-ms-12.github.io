@@ -76,12 +76,12 @@ function initMap() {
 // 2. 맛집 데이터 로드 (JSON fetch + Fallback)
 async function loadRestaurants() {
   try {
-    const res = await fetch('./data/restaurants.json?v=24.0');
+    const res = await fetch('./data/restaurants.json?v=25.0');
     if (!res.ok) throw new Error('Fetch failed');
     restaurants = await res.json();
   } catch (error) {
     console.warn('JSON 직접 로드 실패 (file:// 프로토콜 등). 기본 내장 데이터를 활용합니다.', error);
-    // Fallback 데이터 (실제 등록된 전국 맛집 23곳)
+    // Fallback 데이터 (실제 등록된 전국 맛집 27곳)
     restaurants = [
       {
         id: 1,
@@ -404,6 +404,62 @@ async function loadRestaurants() {
         lng: 127.0001,
         naver_search_url: "https://map.naver.com/p/search/혜화곱창",
         tags: ["곱창", "소곱창", "모듬곱창", "서울", "혜화", "대학로"]
+      },
+      {
+        id: 24,
+        name: "초밥어선생",
+        category: "일식",
+        signature: "오늘의초밥, 어선생추천초밥, 생연어초밥, 생선초밥",
+        price_range: "16,000원 ~ 25,000원",
+        rating: 4.8,
+        lab_review: "대전 용문역·롯데백화점 인근 괴정동의 정성 가득한 수제초밥 전문점. 두툼하고 신선한 네타와 아늑한 다찌·칸막이 좌석 덕분에 혼밥부터 소규모 식사까지 만족도가 높습니다.",
+        address: "대전광역시 서구 도솔로388번길 52, 1층 109호",
+        lat: 36.3402,
+        lng: 127.3896,
+        naver_search_url: "https://map.naver.com/p/search/대전 초밥어선생",
+        tags: ["일식", "초밥", "수제초밥", "대전", "괴정동"]
+      },
+      {
+        id: 25,
+        name: "에퀼리브르 (ÉQUILIBRE)",
+        category: "카페",
+        signature: "피스타치오 타르트, 플랑, 빵 스위스, 크루아상",
+        price_range: "5,000원 ~ 10,000원",
+        rating: 4.9,
+        lab_review: "대전 탄방동 골목에 자리한 정통 프랑스 디저트 전문점. 프랑스 현지에서 수학한 파티시에가 선보이는 섬세한 쁘띠 갸토와 페스츄리·구움과자로 대전 디저트 투어 필수 코스입니다.",
+        address: "대전광역시 서구 도솔로412번길 14",
+        lat: 36.3413,
+        lng: 127.3918,
+        naver_search_url: "https://map.naver.com/p/search/대전 에퀼리브르",
+        tags: ["프랑스디저트", "베이커리", "타르트", "대전", "탄방동", "에퀄리브르"]
+      },
+      {
+        id: 26,
+        name: "대선칼국수 본점",
+        category: "한식",
+        signature: "칼국수, 비빔국수, 수육, 오징어두부두루치기",
+        price_range: "9,000원 ~ 35,000원",
+        rating: 4.8,
+        lab_review: "대전 시청역 인근 둔산동의 오랜 전통을 자랑하는 대전 대표 칼국수 노포. 깔끔하고 깊은 멸치 육수 칼국수와 매콤한 오징어두부두루치기, 부드러운 수육 조합이 일품입니다.",
+        address: "대전광역시 서구 둔산중로40번길 28, 오성빌딩 2층",
+        lat: 36.3501,
+        lng: 127.3872,
+        naver_search_url: "https://map.naver.com/p/search/대전 대선칼국수 본점",
+        tags: ["한식", "칼국수", "두루치기", "수육", "대전", "둔산동"]
+      },
+      {
+        id: 27,
+        name: "떡반집 본점",
+        category: "분식",
+        signature: "국물 떡반, 치즈떡반, 햄피자 토스트, 생과일 주스",
+        price_range: "4,000원 ~ 9,000원",
+        rating: 4.7,
+        lab_review: "대전 둔산여고 인근의 추억의 로컬 분식 성지! 달달·칼칼한 국물떡볶이(떡반)에 바삭한 토스트를 곁들여 먹는 조합은 대전 사람이라면 누구나 인정하는 소울푸드입니다.",
+        address: "대전광역시 서구 둔산로 8, 밀레니엄프라자 1층 109호",
+        lat: 36.3524,
+        lng: 127.3750,
+        naver_search_url: "https://map.naver.com/p/search/대전 떡반집 본점",
+        tags: ["분식", "떡볶이", "토스트", "로컬맛집", "대전", "둔산동"]
       }
     ];
   }
