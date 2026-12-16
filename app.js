@@ -76,12 +76,12 @@ function initMap() {
 // 2. 맛집 데이터 로드 (JSON fetch + Fallback)
 async function loadRestaurants() {
   try {
-    const res = await fetch('./data/restaurants.json?v=28.0');
+    const res = await fetch('./data/restaurants.json?v=29.0');
     if (!res.ok) throw new Error('Fetch failed');
     restaurants = await res.json();
   } catch (error) {
     console.warn('JSON 직접 로드 실패 (file:// 프로토콜 등). 기본 내장 데이터를 활용합니다.', error);
-    // Fallback 데이터 (실제 등록된 전국 맛집 54곳)
+    // Fallback 데이터 (실제 등록된 전국 맛집 53곳)
     restaurants = [
       {
         id: 1,
@@ -768,20 +768,6 @@ async function loadRestaurants() {
         lng: 128.5941,
         naver_search_url: "https://map.naver.com/p/search/대구 신라식당",
         tags: ["한식", "돌판낙지볶음", "노포맛집", "동성로", "대구"]
-      },
-      {
-        id: 50,
-        name: "데코와 삼덕점 (DECOWA)",
-        category: "카페",
-        signature: "감성 리빙·인테리어 소품, 패브릭, 트레이, 파우치·액세서리",
-        price_range: "5,000원 ~ 30,000원",
-        rating: 4.8,
-        lab_review: "대구 삼덕동 골목 2층에 위치한 아기자기한 감성 소품샵. 식사·카페 투어 코스로 들러 실용적인 리빙 소품과 선물용 아이템을 구경하기 좋은 삼덕동 핫스팟입니다.",
-        address: "대구광역시 중구 동덕로26길 100, 2층",
-        lat: 35.8648,
-        lng: 128.6079,
-        naver_search_url: "https://map.naver.com/p/search/대구 데코와 삼덕점",
-        tags: ["소품샵", "삼덕동", "핫플", "선물추천", "대구"]
       },
       {
         id: 51,
