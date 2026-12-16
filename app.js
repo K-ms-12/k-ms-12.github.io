@@ -76,12 +76,12 @@ function initMap() {
 // 2. 맛집 데이터 로드 (JSON fetch + Fallback)
 async function loadRestaurants() {
   try {
-    const res = await fetch('./data/restaurants.json?v=26.0');
+    const res = await fetch('./data/restaurants.json?v=27.0');
     if (!res.ok) throw new Error('Fetch failed');
     restaurants = await res.json();
   } catch (error) {
     console.warn('JSON 직접 로드 실패 (file:// 프로토콜 등). 기본 내장 데이터를 활용합니다.', error);
-    // Fallback 데이터 (실제 등록된 전국 맛집 37곳)
+    // Fallback 데이터 (실제 등록된 전국 맛집 47곳)
     restaurants = [
       {
         id: 1,
@@ -600,6 +600,146 @@ async function loadRestaurants() {
         lng: 128.1545,
         naver_search_url: "https://map.naver.com/p/search/상주 꼭꼭씹어라",
         tags: ["고기", "삼겹살", "숯불구이", "회식추천", "상주", "서문동"]
+      },
+      {
+        id: 38,
+        name: "우정분식",
+        category: "분식",
+        signature: "칼국수, 비빔밥, 분식류",
+        price_range: "6,000원 ~ 9,000원",
+        rating: 4.7,
+        lab_review: "울산 중구 우정동 선경아파트 인근의 정겨운 로컬 칼국수·분식 맛집. 깔끔하고 깊은 국물의 칼국수에 땡초와 김치를 곁들여 먹는 따뜻한 한 끼로 현지 단골들이 아끼는 곳입니다.",
+        address: "울산광역시 중구 우정6길 1, 1층",
+        lat: 35.5600,
+        lng: 129.3126,
+        naver_search_url: "https://map.naver.com/p/search/울산 우정동 우정분식",
+        tags: ["분식", "칼국수", "비빔밥", "로컬맛집", "울산", "우정동"]
+      },
+      {
+        id: 39,
+        name: "디비디비딥 (DBDB DEEP)",
+        category: "양식",
+        signature: "문어 파스타, 가지 파스타, 언양불고기&해물파전 피자, 살치 스테이크",
+        price_range: "18,000원 ~ 38,000원",
+        rating: 4.8,
+        lab_review: "태화강 국가정원 뷰와 야경이 어우러진 울산 감성 이탈리안 레스토랑. 수제 화덕피자와 생면 파스타, 스테이크까지 분위기와 맛을 모두 잡은 특별한 날 추천 코스입니다.",
+        address: "울산광역시 중구 화진4길 97-1, 2층",
+        lat: 35.5547,
+        lng: 129.3036,
+        naver_search_url: "https://map.naver.com/p/search/울산 디비디비딥",
+        tags: ["양식", "파스타", "화덕피자", "태화강뷰", "울산", "태화동"]
+      },
+      {
+        id: 40,
+        name: "유어가든 (Your Garden)",
+        category: "양식",
+        signature: "부채살 스테이크, 용암 토마토 파스타, 전복내장 리조또, 생과일 피자",
+        price_range: "15,000원 ~ 30,000원",
+        rating: 4.8,
+        lab_review: "울산 중구 우정동의 세련되고 아늑한 양식 다이닝. 용암 토마토 파스타와 전복내장 리조또, 부채살 스테이크 등 개성 있는 메뉴 완성도가 높아 모임·데이트 장소로 인기입니다.",
+        address: "울산광역시 중구 종가6길 22, 1층",
+        lat: 35.5637,
+        lng: 129.3114,
+        naver_search_url: "https://map.naver.com/p/search/울산 유어가든",
+        tags: ["양식", "파스타", "리조또", "스테이크", "울산", "우정동"]
+      },
+      {
+        id: 41,
+        name: "복산돈가스 본점",
+        category: "일식",
+        signature: "흑돈 일식 돈가스, 흑돈 안심 돈가스, 치즈부운돈가스, 경양식 돈가스",
+        price_range: "15,000원 ~ 16,000원",
+        rating: 4.8,
+        lab_review: "울산 복산동에서 두툼한 흑돈 카츠로 손꼽히는 돈가스 맛집. 육즙 살아있는 일식 돈가스부터 취향대로 고르는 경양식·치즈돈가스까지 퀄리티가 뛰어납니다.",
+        address: "울산광역시 중구 손골2길 17-6, 동덕현대아파트 상가동 1층",
+        lat: 35.5655,
+        lng: 129.3267,
+        naver_search_url: "https://map.naver.com/p/search/울산 복산돈가스 본점",
+        tags: ["일식", "돈가스", "흑돈카츠", "울산", "복산동"]
+      },
+      {
+        id: 42,
+        name: "히노우미",
+        category: "회식/고기",
+        signature: "야끼니꾸 세트(우설·갈비살·살치살), 토마토 수제비, 토마토 해장라면",
+        price_range: "25,000원 ~ 45,000원",
+        rating: 4.8,
+        lab_review: "울산 우정동의 일본 감성 숯불 야끼니꾸 전문점. 신선한 우설과 다양한 소고기 특수부위 구이는 물론, 별미인 토마토 수제비·해장라면까지 완벽한 저녁 회식 스팟입니다.",
+        address: "울산광역시 중구 당산3길 31, 우정아파트 1층",
+        lat: 35.5544,
+        lng: 129.3105,
+        naver_search_url: "https://map.naver.com/p/search/울산 히노우미",
+        tags: ["야끼니꾸", "소고기", "우설", "회식추천", "울산", "우정동"]
+      },
+      {
+        id: 43,
+        name: "함경면옥",
+        category: "한식",
+        signature: "함흥 물냉면, 비빔냉면, 회냉면, 왕만두, 갈비탕",
+        price_range: "10,000원 ~ 14,000원",
+        rating: 4.8,
+        lab_review: "KBS 울산방송국 맞은편의 울산 대표 함흥냉면·만두 노포. 진한 주전자 온육수와 쫄깃한 냉면, 속이 꽉 찬 왕만두로 또간집에도 소개된 검증된 울산 맛집입니다.",
+        address: "울산광역시 남구 돋질로183번길 24",
+        lat: 35.5433,
+        lng: 129.3246,
+        naver_search_url: "https://map.naver.com/p/search/울산 함경면옥",
+        tags: ["한식", "함흥냉면", "왕만두", "갈비탕", "울산", "신정동"]
+      },
+      {
+        id: 44,
+        name: "멘타이쇼",
+        category: "일식",
+        signature: "시오라멘, 쇼유라멘, 츠케멘, 카니아부라소바, 야끼교자",
+        price_range: "10,000원 ~ 13,500원",
+        rating: 4.8,
+        lab_review: "울산 삼산동의 일본 현지 감성 다찌석 라멘 전문점. 깔끔하고 깊은 풍미의 시오·쇼유라멘과 진한 츠케멘, 중독성 있는 아부라소바까지 라멘 마니아들의 필수 코스입니다.",
+        address: "울산광역시 남구 월평로195번길 1, 승유아트빌 1층 101호",
+        lat: 35.5468,
+        lng: 129.3259,
+        naver_search_url: "https://map.naver.com/p/search/울산 멘타이쇼",
+        tags: ["일식", "라멘", "츠케멘", "아부라소바", "울산", "삼산동"]
+      },
+      {
+        id: 45,
+        name: "몬드제과",
+        category: "카페",
+        signature: "링소금빵, 매콤명란소금빵, 고추마요소금빵, 두바이쫀득쿠키",
+        price_range: "4,000원 ~ 7,000원",
+        rating: 4.9,
+        lab_review: "울산 달동에서 오픈런·조기 품절로 유명한 감성 수제 베이커리. 시그니처 링소금빵과 명란·고추마요 소금빵, 쫀득쿠키 등 디저트 퀄리티가 탁월합니다.",
+        address: "울산광역시 남구 왕생로144번길 11, 1층",
+        lat: 35.5467,
+        lng: 129.3311,
+        naver_search_url: "https://map.naver.com/p/search/울산 몬드제과",
+        tags: ["카페", "베이커리", "소금빵", "디저트", "울산", "달동"]
+      },
+      {
+        id: 46,
+        name: "셔터",
+        category: "일식",
+        signature: "연어사시미, 연어초밥, 연어데마끼, 차돌박이버섯덮밥, 튀긴염통꼬지",
+        price_range: "13,000원 ~ 30,000원",
+        rating: 4.7,
+        lab_review: "울산 달동 골목에 위치한 감각적인 일식 다이닝·이자카야. 신선한 연어사시미·데마끼와 든든한 덮밥, 꼬치 메뉴까지 분위기 좋게 한잔하기 좋은 아지트입니다.",
+        address: "울산광역시 남구 신정로30번길 19-6, 1층",
+        lat: 35.5349,
+        lng: 129.3237,
+        naver_search_url: "https://map.naver.com/p/search/울산 달동 셔터",
+        tags: ["일식", "이자카야", "연어사시미", "연어초밥", "울산", "달동"]
+      },
+      {
+        id: 47,
+        name: "떡볶이가 좋다",
+        category: "분식",
+        signature: "즉석떡볶이, 모듬떡볶이, 피자떡볶이, 볶음밥",
+        price_range: "3,000원 ~ 6,000원",
+        rating: 4.8,
+        lab_review: "울산 성남동 젊음의 거리 인근의 착한가격업소 즉석떡볶이 노포. 놀라운 가성비로 푸짐한 모듬·피자 즉석떡볶이와 마무리 볶음밥까지 즐길 수 있는 울산 추억의 분식 성지입니다.",
+        address: "울산광역시 중구 중앙시장길 2-7, 1층",
+        lat: 35.5549,
+        lng: 129.3228,
+        naver_search_url: "https://map.naver.com/p/search/울산 떡볶이가좋다",
+        tags: ["분식", "즉석떡볶이", "착한가격", "로컬맛집", "울산", "성남동"]
       }
     ];
   }
